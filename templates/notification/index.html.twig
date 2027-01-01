@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Notifications - CyberGuard{% endblock %}
+
+{% block body %}
+<div class="container mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>My Notifications</h1>
+            <p class="text-muted mb-0">
+                Stay informed about alerts, incidents and system activities.
+            </p>
+        </div>
+
+        {% if unreadCount > 0 %}
+            <span class="badge bg-danger fs-6">
+                {{ unreadCount }} unread
+            </span>
+        {% else %}
+            <span class="badge bg-success fs-6">
+                All caught up
+            </span>
+        {% endif %}
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% if unreadCount > 0 %}
+        <form
+            method="post"
+            action="{{ path('app_notification_read_all') }}"
+            class="mb-4"
+        >
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('read-all-notifications') }}"
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Mark all as read
+            </button>
+        </form>
+    {% endif %}
+
+    {% if notifications is empty %}
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <h4>No notifications yet</h4>
+                <p class="text-muted mb-0">
+                    You will see your notifications here.
+                </p>
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="d-flex flex-column gap-3">
+
+            {% for notification in notifications %}
+
+                <div class="card shadow-sm
+                    {{ notification.isRead ? '' : 'border-primary' }}">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-start">
+
+                            <div class="me-3">
+
+                                <div class="d-flex align-items-center gap-2 mb-2">
+
+                                    <h5 class="mb-0">
+                                        {{ notification.titre }}
+                                    </h5>
+
+                                    {% if not notification.isRead %}
+                                        <span class="badge bg-primary">
+                                            New
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                                <p class="mb-2">
+                                    {{ notification.message }}
+                                </p>
+
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
+
+                                    {% if notification.type == 'alert' %}
+                                        <span class="badge bg-danger">Alert</span>
+                                    {% elseif notification.type == 'incident' %}
+                                        <span class="badge bg-warning text-dark">Incident</span>
+                                    {% elseif notification.type == 'system' %}
+                                        <span class="badge bg-info text-dark">System</span>
+                                    {% endif %}
+
+                                    <small class="text-muted">
+                                        {{ notification.createdAt|date('d/m/Y H:i') }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                            {% if not notification.isRead %}
+
+                                <form
+                                    method="post"
+                                    action="{{ path('app_notification_read', {
+                                        id: notification.id
+                                    }) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token(
+                                            'read-notification-' ~ notification.id
+                                        ) }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-primary btn-sm"
+                                    >
+                                        Mark as read
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
