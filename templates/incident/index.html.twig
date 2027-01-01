@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Incidents</h1>
+<a href="{{ path('app_incident_new') }}">New</a>
+<table>
+    <tr><th>Title</th><th>Severity</th><th>Status</th></tr>
+    {% for incident in incidents %}
+    <tr>
+        <td><a href="{{ path('app_incident_show', {id: incident.id}) }}">{{ incident.titre }}</a></td>
+        <td>{{ incident.severite.value }}</td>
+        <td>{{ incident.statut.value }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">Nothing yet</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

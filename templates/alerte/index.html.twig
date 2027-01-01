@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Alertes</h1>
+<a href="{{ path('app_alerte_new') }}">New</a>
+<table>
+    <tr><th>Title</th><th>Severity</th><th>Status</th></tr>
+    {% for alerte in alertes %}
+    <tr>
+        <td><a href="{{ path('app_alerte_show', {id: alerte.id}) }}">{{ alerte.titre }}</a></td>
+        <td>{{ alerte.severite.value }}</td>
+        <td>{{ alerte.statut.value }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">Nothing yet</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
