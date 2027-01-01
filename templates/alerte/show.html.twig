@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ alerte.titre }}</h1>
+<p>Severity: {{ alerte.severite.value }} | Status: {{ alerte.statut.value }}</p>
+<p>Source: {{ alerte.source }}</p>
+<p>Asset: {{ alerte.asset.nomHote }}</p>
+<p>{{ alerte.description }}</p>
+{% if alerte.incident %}
+    <a href="{{ path('app_incident_show', {id: alerte.incident.id}) }}">Incident {{ alerte.incident.reference }}</a>
+{% else %}
+    <form method="post" action="{{ path('app_alerte_convertir', {id: alerte.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('convertir' ~ alerte.id) }}">
+        <button>Convertir en incident</button>
+    </form>
+{% endif %}
+<a href="{{ path('app_alerte_edit', {id: alerte.id}) }}">Edit</a>
+<a href="{{ path('app_alerte_index') }}">Back</a>
+<form method="post" action="{{ path('app_alerte_delete', {id: alerte.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ alerte.id) }}">
+    <button>Delete</button>
+</form>
+{% endblock %}

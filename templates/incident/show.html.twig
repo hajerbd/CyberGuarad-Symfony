@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ incident.titre }}</h1>
+<p>Severity: {{ incident.severite.value }} | Status: {{ incident.statut.value }}</p>
+<p>Reference: {{ incident.reference }}</p>
+<p>Analyst: {{ incident.analyste ? incident.analyste.email : 'not assigned' }}</p>
+<p>{{ incident.resumeCloture }}</p>
+<ul>
+    {% for alerte in incident.alertes %}
+    <li><a href="{{ path('app_alerte_show', {id: alerte.id}) }}">{{ alerte.titre }}</a></li>
+    {% endfor %}
+</ul>
+<a href="{{ path('app_incident_edit', {id: incident.id}) }}">Edit</a>
+<a href="{{ path('app_incident_index') }}">Back</a>
+<form method="post" action="{{ path('app_incident_delete', {id: incident.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ incident.id) }}">
+    <button>Delete</button>
+</form>
+{% endblock %}
