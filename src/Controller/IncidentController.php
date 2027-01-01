@@ -3,9 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Incident;
+use App\Entity\Utilisateur;
 use App\Form\IncidentType;
 use App\Repository\IncidentRepository;
-use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,15 +22,18 @@ class IncidentController extends AbstractController
     }
 
     #[Route('/new', name: 'app_incident_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, UtilisateurRepository $users): Response
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
         $incident = new Incident();
         $form = $this->createForm(IncidentType::class, $incident);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // test user until login is merged
-            $incident->setCreateur($this->getUser() ?? $users->findOneBy([]));
+            $user = $this->getUser();
+            if (!$user instanceof Utilisateur) {
+                throw $this->createAccessDeniedException();
+            }
+            $incident->setCreateur($user);
             $em->persist($incident);
             $em->flush();
 

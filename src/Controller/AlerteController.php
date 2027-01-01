@@ -3,9 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Alerte;
+use App\Entity\Utilisateur;
 use App\Form\AlerteType;
 use App\Repository\AlerteRepository;
-use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,15 +24,18 @@ class AlerteController extends AbstractController
     }
 
     #[Route('/new', name: 'app_alerte_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, UtilisateurRepository $users): Response
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
         $alerte = new Alerte();
         $form = $this->createForm(AlerteType::class, $alerte);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // test user until login is merged
-            $alerte->setCreateur($this->getUser() ?? $users->findOneBy([]));
+            $user = $this->getUser();
+            if (!$user instanceof Utilisateur) {
+                throw $this->createAccessDeniedException();
+            }
+            $alerte->setCreateur($user);
             $em->persist($alerte);
             $em->flush();
 
